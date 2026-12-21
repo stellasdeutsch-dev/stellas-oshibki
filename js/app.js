@@ -156,3 +156,17 @@
   addEventListener('load',function(){ ScrollTrigger.refresh(); });
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ ScrollTrigger.refresh(); });
 })();
+
+/* окно при уходе: один раз за визит, не поверх оплаты и не после скачивания */
+(function(){
+  var d=document.getElementById('xq'),K='xq'+location.pathname,off=false,anchor=0;if(!d||!d.showModal)return;
+  try{off=!!sessionStorage.getItem(K)}catch(e){}
+  function done(){off=true;try{sessionStorage.setItem(K,'1')}catch(e){}}
+  function payNear(){return Array.prototype.some.call(document.querySelectorAll('a[href*="lava.top"]'),function(a){var r=a.getBoundingClientRect();return r.width&&r.bottom>0&&r.top<innerHeight})}
+  function open(){if(off||d.open||document.querySelector('.sheet.open,.toc[open],.mn[open]')||payNear())return;done();d.showModal()}
+  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';if(h.charAt(0)==='#')anchor=Date.now();if(/lava\.top|\.pdf$/.test(h)){done();if(d.open)setTimeout(function(){d.close()},50)}});
+  d.addEventListener('click',function(e){if(e.target===d||e.target.closest('.xc'))d.close()});
+  if(matchMedia('(hover:hover) and (pointer:fine)').matches)document.documentElement.addEventListener('mouseleave',function(e){if(e.clientY<=0)open()});
+  else{var ly=scrollY,lt=Date.now(),deep=false,up=0;addEventListener('scroll',function(){var y=scrollY,t=Date.now(),m=document.documentElement.scrollHeight-innerHeight;if(m>0&&y/m>.6)deep=true;
+    if(t-lt>200||y>ly)up=0;if(y<ly)up+=ly-y;ly=y;lt=t;if(deep&&up>innerHeight*.9&&t-anchor>2500)open()},{passive:true})}
+})();
